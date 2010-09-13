@@ -1,11 +1,13 @@
-First of all, you should setup asdf in the normal way. Then, as usual, call
+<h2>Setting up</h2>
+
+First of all, you should setup asdf in the usual way. Then, call
 
 <pre><code>(asdf:oos 'asdf:load-op :storable-functions)
 (use-package :st-fun)</code></pre>
 
 <code>:st-fun</code> is a nickname for the package <code>:storable-functions</code>.
 
-Now, some examples.
+<h2>Using the macro ST</h2>
 
 This is the simplest storable function:
 <pre><code>(st (lambda (a b)
@@ -30,7 +32,17 @@ Declarations are kept even after restoring the functions. Again, you can use <co
 </code></pre>
 The two functions returned there share the same closure, and that will be true after restoration <b>if</b> they are stored in the same file, e.g., in a list or in slots of a class instance. Nothing is guaranteed <b>(i.e. it won't work)</b> if you store one function in one file and the other function in another file and restore them. Note that, after restoring both functions from a file, the variable <code>acc</code> will have the <b>same value</b> it had at the exact time the function was stored to the file.
 
-Other closures supported are <code>let*</code>, <code>labels</code>, <code>flet</code>, <code>macrolet</code> and <code>symbol-macrolet</code> (the last two were not tested yet). Another feature is using <code>st</code> around a function call that possibly return a function. For instance:
+Other closures supported are <code>let*</code>, <code>labels</code>, <code>flet</code>, <code>macrolet</code> and <code>symbol-macrolet</code> (the last two were not tested yet).
+
+Please note that <code>let*</code> might lead to some confusion if the values of the variables evaluate to some other variable in the same let* form, e.g.
+
+<pre><code>(st (let* ((value 0)
+           (fun (st (lambda (x)
+                      (+ x value)))))
+      fun))
+</code></pre>
+
+Another feature is using <code>st</code> around a function call that possibly return a function. For instance:
 
 <pre><code>(st (compose #'cadr #'reverse))
 (st (curry #'list 1 2 3 4))
@@ -45,7 +57,7 @@ There is also a macro <code>stq</code> which stores the entire form (it does not
 is equivalent to (and simpler than)
 <pre><code>(st (compose (st (curry #'list 1 2)) #'car))</code></pre>
 
-The macro <code>stq</code> is also usefull for using around a macro. It also has the advantage of not suppressing compiler macros. For instance, calling
+The macro <code>stq</code> ("q" stands for quote) is also usefull for using around a macro. It also has the advantage of not suppressing compiler macros. For instance, calling
 
 <pre><code>(st (compose #'cadr #'reverse))</code></pre>
 
@@ -62,13 +74,16 @@ will macroexpand into something more or less like this
 
 That is all you have to do to make your functions storable. Take a look at tests/general.lisp if you want more examples of what works with storable-functions.
 
-To store a function to a file using cl-store+functions, call
+<h2>Serialization libraries</h2>
 
-<pre><code>(asdf:oos 'asdf:load-op :cl-store+functions)
-(cl-store:store function 'cl-store+functions)</code></pre>
+<h3>Using storable-functions with cl-store</h3>
 
-If you want to run the standard test suite:
+To store a function to a file using cl-store, load cl-store and call
+
+<pre><code>(cl-store:store function 'storable-functions:cl-store+functions)</code></pre>
+
+If you want to run the standard test suite for cl-store:
 
 <pre><code>(asdf:oos 'asdf:test-op :cl-store+functions)</code></pre>
 
-If any test fail, send me a message (see my account for my e-mail).
+It will also by default run the tests in cl-store using cl-store+functions, some of those will fail because cl-store+functions backend needs circularity checks. If any other test fail, send me a message (see my account for my e-mail).
