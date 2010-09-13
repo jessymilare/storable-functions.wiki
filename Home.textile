@@ -2,7 +2,7 @@ Welcome to the storable-functions wiki!
 
 Storable Functions implements transformations of functions (including closures) from and to CLOS instances of some specific classes. It contains a set of macros for making this transformation possible, and tools for actually doing the transformation. The goal is to provide a simple, portable way to serialize functions.
 
-Portable in the sense that it should work across multiple Common Lisp implementations.
+Portable in the sense that it should work across multiple Common Lisp implementations. Serialization is intended to be portable as well (e.g., you can store the functions within one implementation and restore it within another), depending, off course, on the portability of the serialization library being used.
 
 Simple in the sense that supporting the serialization of all functions defined using this library should be just a matter of defining / redefining one or two methods of the serialization protocol.
 
