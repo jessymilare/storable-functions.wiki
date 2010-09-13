@@ -58,7 +58,7 @@ will macroexpand into something more or less like this
   function)
 </code></pre>
 
-(Off course, gensyms are to be used instead of a, b and function). This code can't be used by the almost canonical compiler macro for <code>compose</code>, <code>curry</code> and friends. Using <code>stq</code> solves completely this issue.
+(Of course, gensyms are to be used instead of a, b and function). This code can't be used by the almost canonical compiler macro for <code>compose</code>, <code>curry</code> and friends. Using <code>stq</code> solves completely this issue.
 
 That is all you have to do to make your functions storable. Take a look at tests/general.lisp if you want more examples of what works with storable-functions.
 
