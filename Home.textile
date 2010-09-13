@@ -1,4 +1,4 @@
-*Welcome to the storable-functions wiki!*
+<h3>Welcome to the storable-functions wiki!</h3>
 
 Storable Functions implements transformations of functions (including closures) from and to CLOS instances of some specific classes. It contains a set of macros for making this transformation possible, and tools for actually doing the transformation. The goal is to provide a simple, portable way to serialize functions.
 
