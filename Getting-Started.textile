@@ -7,7 +7,7 @@ First of all, you should setup asdf in the normal way. Then, as usual, call
 
 Now, some examples.
 
-This is the most simple storable function:
+This is the simplest storable function:
 <pre><code>(st (lambda (a b)
       (the fixnum (+ (the fixnum a)
                      (the fixnum b)))))
