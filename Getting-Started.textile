@@ -1,4 +1,4 @@
-First of all, you should setup asdf in the normal way. Than, as usual, call
+First of all, you should setup asdf in the normal way. Then, as usual, call
 
 <pre><code>(asdf:oos 'asdf:load-op :storable-functions)
 (use-package :st-fun)</code></pre>
