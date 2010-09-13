@@ -15,18 +15,18 @@ This is the most simple storable function:
 It is possible to use <code>(st-lambda ...)</code> instead of <code>(st (lambda ...))</code>. The next one uses a closure:
 
 <pre><code>(st (let ((acc 0))
-  (declare (fixnum acc))
-  (st (lambda (&optional (diff 1))
-        (the fixnum (incf acc (the fixnum diff)))))))
+      (declare (fixnum acc))
+      (st (lambda (&optional (diff 1))
+            (the fixnum (incf acc (the fixnum diff)))))))
 </code></pre>
 Declarations are kept even after restoring the functions. Again, you can use <code>(st-let ...)</code> instead of <code>(st (let ...))</code>. And the next one illustrates the most important achievement, multiple functions sharing a closure:
 
 <pre><code>(st (let ((acc 0))
-  (declare (fixnum acc))
-  (list (st (lambda (&optional (diff 1))
-              (incf acc (the fixnum diff))))
-        (st (lambda (&optional (value 0))
-              (setf acc (the fixnum value)))))))
+      (declare (fixnum acc))
+      (list (st (lambda (&optional (diff 1))
+                  (incf acc (the fixnum diff))))
+            (st (lambda (&optional (value 0))
+                  (setf acc (the fixnum value)))))))
 </code></pre>
 The two functions returned there share the same closure, and that will be true after restoration <b>if</b> they are stored in the same file, e.g., in a list or in slots of a class instance. Nothing is guaranteed <b>(i.e. it won't work)</b> if you store one function in one file and the other function in another file and restore them. Note that, after restoring both functions from a file, the variable <code>acc</code> will have the <b>same value</b> it had at the exact time the function was stored to the file.
 
