@@ -3,7 +3,7 @@ First of all, you should setup asdf in the normal way. Then, as usual, call
 <pre><code>(asdf:oos 'asdf:load-op :storable-functions)
 (use-package :st-fun)</code></pre>
 
-<code>:st-fun</code> is a nickname for the package <code>:storable-functions</code>. You want to test it? Ok:
+<code>:st-fun</code> is a nickname for the package <code>:storable-functions</code>.
 
 Now, some examples.
 
