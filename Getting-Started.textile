@@ -1,0 +1,74 @@
+First of all, you should setup asdf in the normal way. Than, as usual, call
+
+<pre><code>(asdf:oos 'asdf:load-op :storable-functions)
+(use-package :st-fun)</code></pre>
+
+<code>:st-fun</code> is a nickname for the package <code>:storable-functions</code>. You want to test it? Ok:
+
+Now, some examples.
+
+This is the most simple storable function:
+<pre><code>(st (lambda (a b)
+      (the fixnum (+ (the fixnum a)
+                     (the fixnum b)))))
+</code></pre>
+It is possible to use <code>(st-lambda ...)</code> instead of <code>(st (lambda ...))</code>. The next one uses a closure:
+
+<pre><code>(st (let ((acc 0))
+  (declare (fixnum acc))
+  (st (lambda (&optional (diff 1))
+        (the fixnum (incf acc (the fixnum diff)))))))
+</code></pre>
+Declarations are kept even after restoring the functions. Again, you can use <code>(st-let ...)</code> instead of <code>(st (let ...))</code>. And the next one illustrates the most important achievement, multiple functions sharing a closure:
+
+<pre><code>(st (let ((acc 0))
+  (declare (fixnum acc))
+  (list (st (lambda (&optional (diff 1))
+              (incf acc (the fixnum diff))))
+        (st (lambda (&optional (value 0))
+              (setf acc (the fixnum value)))))))
+</code></pre>
+The two functions returned there share the same closure, and that will be true after restoration <b>if</b> they are stored in the same file, e.g., in a list or in slots of a class instance. Nothing is guaranteed <b>(i.e. it won't work)</b> if you store one function in one file and the other function in another file and restore them. Note that, after restoring both functions from a file, the variable <code>acc</code> will have the <b>same value</b> it had at the exact time the function was stored to the file.
+
+Other closures supported are <code>let*</code>, <code>labels</code>, <code>flet</code>, <code>macrolet</code> and <code>symbol-macrolet</code> (the last two were not tested yet). Another feature is using <code>st</code> around a function call that possibly return a function. For instance:
+
+<pre><code>(st (compose #'cadr #'reverse))
+(st (curry #'list 1 2 3 4))
+</code></pre>
+
+There is also a macro <code>stq</code> which stores the entire form (it does not store the function arguments separately). So, for instance, evaluating
+
+<pre><code>(stq (compose (curry #'list 1 2) #'car))</code></pre>
+
+is equivalent to (and simpler than)
+<pre><code>(st (compose (st (curry #'list 1 2)) #'car))</code></pre>
+
+The macro <code>stq</code> is also usefull for using around a macro. It also has the advantage of not suppressing compiler macros. For instance, calling
+
+<pre><code>(st (compose #'cadr #'reverse))</code></pre>
+
+will macroexpand into something more or less like this
+
+<pre><code>(let* ((a #'cadr)
+       (b #'reverse)
+       (function (compose a b)))
+  ...
+  function)
+</code></pre>
+
+(Off course, gensyms are to be used instead of a, b and function). This code can't be used by the almost canonical compiler macro for <code>compose</code>, <code>curry</code> and friends. Using <code>stq</code> solves completely this issue.
+
+That is all you have to do to make your functions storable. Take a look at tests/general.lisp if you want more examples of what works with storable-functions.
+
+The arguments of the functions <code>compose</code> and <code>curry</code> can be easily stored in a file using cl-store. That is what this macro do here: it evaluates all the arguments of the function calls (binding them to a some variables), calls the function (e.g. <code>compose</code>) with the arguments (<code>#'cadr</code> and <code>#'reverse</code>) and, if the call returns a function (say, the function <code>f</code>), it makes the arrangements for storing the arguments when the function is to be stored. In order to restore the function <code>f</code>, cl-store will call again the same function (in this case, <code>compose</code>) with the "same" arguments (<code>#'cadr</code> and <code>#'reverse</code>) and take the returned values as being the restored <code>f</code>. Note that <code>compose</code> and <code>curry</code> do not have side effects, so there is no problem calling them every time the function <code>f</code> is stored to or restored from a file.
+
+To store a function to a file using cl-store+functions, call
+
+<pre><code>(asdf:oos 'asdf:load-op :cl-store+functions)
+(cl-store:store function 'cl-store+functions)</code></pre>
+
+If you want to run the standard test suite:
+
+<pre><code>(asdf:oos 'asdf:test-op :cl-store+functions)</code></pre>
+
+If any test fail, send me a message (see my account for my e-mail).
