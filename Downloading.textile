@@ -1,5 +1,5 @@
 For now, download only possible by checking out the repository:
 
-<pre><code>git clone git://github.com/gugamilare/storable-functions.git</code></pre>
+<pre><code>git clone git://github.com/jessymilare/storable-functions.git</code></pre>
 
-Or visualize the "tree.":http://github.com/gugamilare/storable-functions/tree/master
+Or visualize the "tree.":http://github.com/jessymilare/storable-functions/tree/master
