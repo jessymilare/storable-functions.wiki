@@ -86,4 +86,31 @@ If you want to run the standard test suite for cl-store:
 
 <pre><code>(asdf:oos 'asdf:test-op :cl-store+functions)</code></pre>
 
+Example (after loading cl-store+functions):
+
+<pre><code>CL-USER> (use-package :storable-functions)
+T
+CL-USER> (cl-store:with-backend 'cl-store+functions:cl-store+functions
+           (cl-store:store (st (let ((acc 0))
+      (declare (fixnum acc))
+      (list (st (lambda (&optional (diff 1))
+                  (incf acc (the fixnum diff))))
+            (st (lambda (&optional (value 0))
+                  (setf acc (the fixnum value))))))) "test.clstore"))
+(#<CLOSURE (LAMBDA (&OPTIONAL DIFF)) {1005E381EB}> #<CLOSURE (LAMBDA (&OPTIONAL VALUE)) {1005EE7E4B}>)
+CL-USER> (defvar *var* (cl-store:with-backend 'cl-store+functions:cl-store+functions
+                         (cl-store:restore "test.clstore")))
+(#<CLOSURE (LAMBDA (&OPTIONAL DIFF)) {10048FD0FB}> #<CLOSURE (LAMBDA (&OPTIONAL VALUE)) {10048FD06B}>)
+CL-USER> (funcall (first *var*))
+1
+CL-USER> (funcall (first *var*))
+2
+CL-USER> (funcall (second *var*))
+0
+CL-USER> (funcall (first *var*))
+1
+CL-USER> (funcall (first *var*))
+2
+CL-USER> </code></pre>
+
 It will also by default run the tests in cl-store using cl-store+functions, some of those will fail because cl-store+functions backend needs circularity checks. If any other test fail, send me a message (see my account for my e-mail).
